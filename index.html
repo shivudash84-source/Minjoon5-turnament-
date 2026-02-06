@@ -1,0 +1,773 @@
+<!-- START OF FILE Paste February 05, 2026 - USER APP WITH WIN ICON FIX -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Minjoon5 Gamer - Live</title>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #ffaa00; --bg: #050505; --glass: rgba(255, 255, 255, 0.05); --border: rgba(255, 255, 255, 0.1); --text: #ffffff; --success: #00e676; --danger: #ff1744; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; outline: none; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); height: 100vh; overflow: hidden; background-image: radial-gradient(circle at top, #1a1000 0%, #000000 100%); }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        /* AUTH UI */
+        #auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://wallpaperaccess.com/full/4988602.jpg') no-repeat center center/cover; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        #auth-overlay::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); }
+        .auth-card { position: relative; width: 90%; max-width: 350px; background: rgba(15, 15, 15, 0.95); border: 1px solid var(--primary); border-radius: 20px; padding: 30px 20px; box-shadow: 0 0 40px rgba(255, 170, 0, 0.2); }
+        .form-slider { position: relative; width: 100%; overflow: hidden; height: 340px; }
+        .form-wrapper { display: flex; width: 200%; transition: transform 0.4s ease; }
+        .auth-form { width: 50%; padding: 5px; display: flex; flex-direction: column; gap: 15px; }
+        .input-box { position: relative; }
+        .input-box i { position: absolute; top: 15px; left: 15px; color: var(--primary); }
+        .auth-input { width: 100%; background: #000; border: 1px solid #333; padding: 12px 12px 12px 45px; border-radius: 10px; color: #fff; transition: 0.3s; }
+        .auth-input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(255, 170, 0, 0.2); }
+        
+        .auth-btn { 
+            background: linear-gradient(135deg, #ffaa00, #ff6a00); border: none; padding: 12px; 
+            border-radius: 10px; color: #000; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; 
+            transition: 0.3s; letter-spacing: 1px;
+        }
+        .auth-btn:active { transform: scale(0.95); }
+        .auth-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .toggle-link { color: var(--primary); cursor: pointer; font-weight: 600; text-decoration: underline; }
+
+        /* APP UI */
+        #main-app { display: none; height: 100%; overflow-y: auto; padding-bottom: 80px; }
+        header { background: rgba(10, 10, 10, 0.95); padding: 15px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); }
+        .brand { font-family: 'Teko', sans-serif; font-size: 28px; color: var(--primary); text-shadow: 0 0 10px rgba(255,170,0,0.4); }
+        .balance-pill { background: rgba(255, 170, 0, 0.1); padding: 5px 15px; border-radius: 50px; border: 1px solid var(--primary); color: var(--primary); font-weight: 600; font-size: 14px; }
+        .section { display: none; padding: 20px; animation: fadeUp 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CARDS & WALLET */
+        .card { background: var(--glass); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 20px; position: relative; overflow: hidden; }
+        .card-banner { width: 100%; height: 140px; background-size: cover; background-position: center; border-radius: 12px; margin-bottom: 12px; position: relative; }
+        .card-tag { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: var(--primary); padding: 4px 10px; border: 1px solid var(--primary); font-size: 10px; border-radius: 6px; font-weight: bold; }
+        .time-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.9); border: 1px solid var(--primary); color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+        .stat-item { background: rgba(0,0,0,0.4); padding: 8px 2px; border-radius: 8px; text-align: center; border: 1px solid #222; }
+        .stat-val { font-size: 13px; font-weight: 600; color: #fff; }
+        .stat-lbl { font-size: 9px; color: #aaa; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+        
+        .join-btn { width: 100%; padding: 12px; background: linear-gradient(90deg, #ffaa00, #ff6a00); border: none; color: #000; font-weight: 700; border-radius: 8px; cursor: pointer; font-size: 14px; letter-spacing: 0.5px; }
+        .join-btn:disabled { background: #333; color: #666; cursor: default; }
+        
+        /* ROOM INFO STYLE */
+        .room-info { background: rgba(0, 230, 118, 0.1); border: 1px dashed var(--success); padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; cursor: pointer; transition: 0.2s; position: relative; overflow: hidden; }
+        .room-info:active { background: rgba(0, 230, 118, 0.2); }
+
+        .wallet-card { background: linear-gradient(145deg, #1a1a1a, #000); border: 1px solid #333; padding: 25px 20px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .split-row { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+        .split-box { flex: 1; background: rgba(255,255,255,0.03); padding: 15px 10px; border-radius: 12px; text-align: center; border: 1px solid #2a2a2a; }
+        .sb-title { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .sb-val { font-size: 20px; font-weight: bold; font-family: 'Teko'; letter-spacing: 1px; }
+        .w-actions { display: flex; gap: 15px; }
+        .action-btn { flex: 1; padding: 14px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; font-size: 13px; }
+        .btn-green { background: var(--success); color: #000; }
+        .btn-grey { background: #333; color: #fff; border: 1px solid #444; }
+
+        /* TRANSACTION HISTORY */
+        .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #1a1a1a; background: rgba(255,255,255,0.02); margin-bottom: 8px; border-radius: 10px; }
+        .tx-left { display: flex; align-items: center; gap: 12px; }
+        .tx-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; background: #111; border: 1px solid #333; }
+        .tx-badge { font-size: 9px; padding: 3px 8px; border-radius: 4px; border: 1px solid; margin-top: 4px; display: inline-block; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+
+        /* PROFILE UI */
+        .profile-head { text-align: center; padding: 30px 20px; }
+        .avatar-container { position: relative; width: 110px; height: 110px; margin: 0 auto 15px; }
+        .avatar { width: 100%; height: 100%; background: #111; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid var(--primary); box-shadow: 0 0 25px rgba(255, 170, 0, 0.2); font-size: 35px; color: #fff; background-size: cover; background-position: center; overflow: hidden; }
+        .edit-icon { position: absolute; bottom: 5px; right: 0; background: linear-gradient(135deg, #ffaa00, #ff6a00); color: #000; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; border: 3px solid #000; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .avatar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; }
+        .avatar-option { width: 100%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; border: 2px solid #333; background: #1a1a1a; padding: 5px; transition: all 0.3s; }
+        .avatar-option:hover { border-color: var(--primary); transform: scale(1.1); box-shadow: 0 0 15px var(--primary); }
+        
+        .p-btn { width: 100%; padding: 16px; background: rgba(255,255,255,0.03); border: 1px solid #333; color: #fff; margin-bottom: 12px; border-radius: 12px; text-align: left; display: flex; align-items: center; gap: 15px; cursor: pointer; text-decoration: none; transition: 0.2s; font-size: 14px; }
+        .p-btn:active { background: rgba(255,255,255,0.08); }
+        .p-btn i { color: var(--primary); width: 20px; text-align: center; }
+
+        /* NAV */
+        .bottom-nav { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: rgba(20, 20, 20, 0.95); backdrop-filter: blur(20px); display: flex; justify-content: space-around; padding: 12px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); z-index: 900; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .nav-item { text-align: center; color: #666; font-size: 20px; transition: 0.3s; width: 50px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 15px; }
+        .nav-item.active { color: #000; background: var(--primary); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255,170,0,0.4); }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-content { background: #151515; width: 100%; max-width: 350px; padding: 25px; border-radius: 20px; border: 1px solid #333; text-align: center; animation: zoomIn 0.3s; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .m-input { width: 100%; padding: 14px; background: #000; border: 1px solid #333; color: #fff; border-radius: 10px; margin-bottom: 15px; text-align: center; font-size: 16px; }
+        .m-input:focus { border-color: var(--primary); }
+        
+        /* QR Styles */
+        .qr-box { background: #fff; padding: 10px; border-radius: 10px; display: inline-block; margin-bottom: 10px; }
+        .qr-img { width: 150px; height: 150px; object-fit: contain; }
+        
+        /* TIMER STYLE */
+        #qrTimer { font-size: 24px; color: var(--danger); font-family: 'Teko', sans-serif; font-weight: bold; letter-spacing: 2px; margin-bottom: 10px; background: rgba(255,23,68,0.1); display: inline-block; padding: 5px 20px; border-radius: 5px; border: 1px solid var(--danger); }
+
+        #toast { visibility: hidden; min-width: 250px; background-color: #222; color: #fff; text-align: center; border-radius: 50px; padding: 12px 20px; position: fixed; z-index: 3000; left: 50%; bottom: 90px; transform: translateX(-50%); border: 1px solid var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.5); font-size: 13px; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 50px; opacity: 0;} to {bottom: 90px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 90px; opacity: 1;} to {bottom: 50px; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+    <div id="toast">Message</div>
+
+    <!-- Auth Screen -->
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <div style="text-align:center; font-family:'Teko'; font-size:50px; color:var(--primary); margin-bottom:10px; text-shadow: 0 0 20px rgba(255,170,0,0.5);">MINJOON5</div>
+            <div class="form-slider">
+                <div class="form-wrapper" id="slider">
+                    <!-- Login -->
+                    <div class="auth-form">
+                        <div class="input-box"><i class="fas fa-phone-alt"></i><input type="number" id="loginPhone" class="auth-input" placeholder="Mobile Number"></div>
+                        <div class="input-box"><i class="fas fa-lock"></i><input type="password" id="loginPass" class="auth-input" placeholder="Password"></div>
+                        <button class="auth-btn" id="btnLogin" onclick="handleLogin()">LOGIN NOW</button>
+                        <div style="text-align:center; font-size:13px; color:#888; margin-top:20px;">New Player? <span class="toggle-link" onclick="toggleAuth()">Create ID</span></div>
+                    </div>
+                    <!-- Register -->
+                    <div class="auth-form">
+                        <div class="input-box"><i class="fas fa-user"></i><input type="text" id="regName" class="auth-input" placeholder="Username"></div>
+                        <div class="input-box"><i class="fas fa-phone-alt"></i><input type="number" id="regPhone" class="auth-input" placeholder="Mobile Number"></div>
+                        <div class="input-box"><i class="fas fa-lock"></i><input type="password" id="regPass" class="auth-input" placeholder="Set Password"></div>
+                        <button class="auth-btn" id="btnReg" onclick="handleRegister()">CREATE ACCOUNT</button>
+                        <div style="text-align:center; font-size:13px; color:#888; margin-top:20px;">Already have ID? <span class="toggle-link" onclick="toggleAuth()">Login</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app">
+        <header>
+            <div class="brand">MINJOON5</div>
+            <div class="balance-pill" onclick="switchTab('wallet')">₹ <span id="headerBalance">0</span></div>
+        </header>
+
+        <!-- Home -->
+        <div id="home" class="section active">
+            <div style="text-align:center; margin-bottom:20px;"><h2 style="font-family:'Teko'; font-size:35px; color:#fff; letter-spacing: 1px;">LIVE TOURNAMENTS</h2></div>
+            <div id="match-container"><div style="text-align:center; padding:30px; color:#666;">Loading Matches...</div></div>
+        </div>
+
+        <!-- Wallet (SPLIT) -->
+        <div id="wallet" class="section">
+            <div class="wallet-card">
+                <div style="text-align:center; margin-bottom:15px; color:#aaa; font-size:12px; letter-spacing: 1px;">TOTAL WALLET BALANCE</div>
+                <div style="text-align:center; font-size:35px; color:#fff; font-weight:bold; font-family:'Teko'; margin-bottom:20px;">₹ <span id="mainBalance">0</span></div>
+                
+                <div class="split-row">
+                    <div class="split-box"><div class="sb-title">DEPOSIT</div><div class="sb-val" style="color:orange">₹ <span id="depBal">0</span></div></div>
+                    <div class="split-box"><div class="sb-title">WINNINGS</div><div class="sb-val" style="color:var(--success)">₹ <span id="winBal">0</span></div></div>
+                </div>
+                <div class="w-actions">
+                    <button class="action-btn btn-green" onclick="openModal('depAmountModal')"><i class="fas fa-plus-circle"></i> ADD CASH</button>
+                    <button class="action-btn btn-grey" onclick="openModal('witModal')"><i class="fas fa-university"></i> WITHDRAW</button>
+                </div>
+            </div>
+            
+            <!-- NEW HISTORY HEADER WITH DELETE BTN -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h4 style="color:#fff; font-family:'Teko'; font-size:24px; border-left: 3px solid var(--primary); padding-left: 10px;">HISTORY</h4>
+                <button onclick="clearHistory()" style="background:rgba(255,23,68,0.1); border:1px solid var(--danger); color:var(--danger); padding:5px 10px; border-radius:5px; cursor:pointer; font-size:10px;">
+                    <i class="fas fa-trash"></i> DELETE ALL
+                </button>
+            </div>
+
+            <div id="tx-history" style="padding-bottom:80px;">
+                <div style="text-align:center; color:#444; margin-top:20px;">Loading History...</div>
+            </div>
+        </div>
+
+        <!-- Profile -->
+        <div id="profile" class="section">
+            <div class="profile-head">
+                <div class="avatar-container">
+                    <div class="avatar" id="displayAvatar"><i class="fas fa-user-ninja"></i></div>
+                    <div class="edit-icon" onclick="openModal('profileModal')"><i class="fas fa-pen"></i></div>
+                </div>
+                <h2 id="pName" style="color:#fff; font-family:'Teko'; font-size:32px; letter-spacing:1px;">User</h2>
+                <p id="pPhone" style="color:var(--primary); font-size:14px; font-family:monospace;">+91 XXXXX XXXXX</p>
+            </div>
+            <div style="padding:0 10px;">
+                <a href="#" id="btn-wa" class="p-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp Support</a>
+                <a href="#" id="btn-tg" class="p-btn" target="_blank"><i class="fab fa-telegram"></i> Telegram Channel</a>
+                <a href="#" id="btn-email" class="p-btn"><i class="fas fa-envelope"></i> Email Support</a>
+                <div class="p-btn" style="color:var(--danger); border-color:rgba(255,23,68,0.3); margin-top:30px;" onclick="userLogout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><i class="fas fa-home"></i></div>
+        <div class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><i class="fas fa-wallet"></i></div>
+        <div class="nav-item" id="nav-profile" onclick="switchTab('profile')"><i class="fas fa-user"></i></div>
+    </nav>
+
+    <!-- Modals -->
+    
+    <!-- STEP 1: Deposit Amount -->
+    <div id="depAmountModal" class="modal"><div class="modal-content">
+        <h3 style="color:var(--primary); margin-bottom:5px;">ENTER AMOUNT</h3>
+        <p style="color:#666; font-size:12px; margin-bottom:20px;">Minimum Deposit: ₹10</p>
+        
+        <input type="number" id="depAmtInput" class="m-input" placeholder="Amount (₹)">
+        
+        <button class="join-btn" onclick="proceedToPayment()">PROCEED TO PAY</button>
+        <button class="join-btn" style="background:transparent; color:#888; margin-top:10px;" onclick="closeModal('depAmountModal')">CANCEL</button>
+    </div></div>
+
+    <!-- STEP 2: QR Payment -->
+    <div id="depQRModal" class="modal"><div class="modal-content">
+        <h3 style="color:var(--primary); margin-bottom:5px;">SCAN & PAY</h3>
+        
+        <div id="qrTimer">05:00</div>
+
+        <div class="qr-box">
+            <img id="dynamicQR" src="" class="qr-img" alt="Scan QR">
+        </div>
+        
+        <p style="color:#fff; font-size:14px; margin-bottom:5px;">Pay <span id="payDisplayAmt" style="color:var(--primary); font-weight:bold;">₹0</span></p>
+        <div style="background:#222; padding:8px; border-radius:5px; font-size:12px; margin-bottom:15px; border:1px dashed #444; color:#ddd;">
+            <div style="margin-bottom:5px;">Scan QR code with any UPI App</div>
+            <div id="adminUpiDisplay" style="color:var(--primary); font-weight:bold; word-break:break-all;">Loading...</div>
+        </div>
+
+        <button class="join-btn" onclick="submitDeposit()">I HAVE PAID</button>
+        <button class="join-btn" style="background:transparent; color:#888; margin-top:10px; border:1px solid #333;" onclick="closeModal('depQRModal')">CLOSE</button>
+    </div></div>
+
+    <!-- Withdraw -->
+    <div id="witModal" class="modal"><div class="modal-content">
+        <h3 style="color:var(--primary); margin-bottom:15px;">WITHDRAW</h3>
+        <p style="font-size:11px; color:gray; margin-bottom:10px;">Minimum Withdrawal: ₹10</p>
+        <input type="number" id="witAmt" class="m-input" placeholder="Amount">
+        <input type="text" id="witUpi" class="m-input" placeholder="UPI ID / Number">
+        <button class="join-btn" onclick="requestWithdraw()">SEND REQUEST</button>
+        <button class="join-btn" style="background:transparent; color:#888; margin-top:10px;" onclick="closeModal('witModal')">CANCEL</button>
+    </div></div>
+
+    <!-- Join Match -->
+    <div id="joinMatchModal" class="modal"><div class="modal-content">
+        <h3 style="color:var(--primary); margin-bottom:5px;">JOIN MATCH</h3>
+        <p id="joinMatchName" style="color:gray; font-size:12px; margin-bottom:20px;"></p>
+        <input type="text" id="gameName" class="m-input" placeholder="In-Game Name">
+        <input type="number" id="gameUid" class="m-input" placeholder="Free Fire UID">
+        <button class="join-btn" onclick="confirmJoinMatch()">CONFIRM ENTRY</button>
+        <button class="join-btn" style="background:transparent; color:#888; margin-top:10px;" onclick="closeModal('joinMatchModal')">CANCEL</button>
+    </div></div>
+
+    <!-- Avatar -->
+    <div id="profileModal" class="modal"><div class="modal-content">
+        <h3 style="color:var(--primary); margin-bottom:5px;">CHOOSE AVATAR</h3>
+        <div class="avatar-grid">
+            <img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/4140/4140037.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/4140/4140047.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/3408/3408506.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/9308/9308308.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/4140/4140040.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/4440/4440953.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/10453/10453303.png" class="avatar-option" onclick="setAvatar(this.src)">
+            <img src="https://cdn-icons-png.flaticon.com/512/924/924915.png" class="avatar-option" onclick="setAvatar(this.src)">
+        </div>
+        <button class="join-btn" style="background:transparent; color:#888; margin-top:15px;" onclick="closeModal('profileModal')">CLOSE</button>
+    </div></div>
+
+    <script>
+        // --- CONFIG ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyCk0h8uJ_bcFsgxXZQjqDbOi4ZknbzCWJM",
+          authDomain: "jimiin02.firebaseapp.com",
+          databaseURL: "https://jimiin02-default-rtdb.firebaseio.com",
+          projectId: "jimiin02",
+          storageBucket: "jimiin02.firebasestorage.app",
+          messagingSenderId: "55234784442",
+          appId: "1:55234784442:web:0a2394b73da24022a6a683"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+        
+        auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+
+        let currentUser = null, depositBal = 0, winningBal = 0, myJoinedMatches = {};
+        let tempMatchId = null; let tempMatchFee = 0; let tempMatchTitle = "";
+        let currentUserPhone = ""; 
+        
+        let currentDepositAmount = 0;
+        let timerInterval = null;
+        let adminUpiId = ""; 
+
+        // AUTH CHECK
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                currentUser = user;
+                loadUserData(user.uid);
+                listenMatches();
+                loadTxHistory(user.uid);
+                loadSupport();
+                fetchAdminUPI(); 
+                document.getElementById('auth-overlay').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+            } else {
+                document.getElementById('main-app').style.display = 'none';
+                document.getElementById('auth-overlay').style.display = 'flex';
+            }
+        });
+
+        function fetchAdminUPI() {
+            db.ref('settings/upi_id').on('value', snap => {
+                const val = snap.val();
+                if(val) { adminUpiId = val; } else { adminUpiId = ""; }
+            });
+        }
+
+        function makeEmail(phone) { return phone + "@minjoon.app"; }
+
+        function handleRegister() {
+            const name = document.getElementById('regName').value;
+            const phone = document.getElementById('regPhone').value;
+            const pass = document.getElementById('regPass').value;
+            const btn = document.getElementById('btnReg');
+            
+            if(!name || phone.length < 10 || !pass) return showToast("Invalid Details");
+            
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> CREATING...';
+            btn.disabled = true;
+
+            auth.createUserWithEmailAndPassword(makeEmail(phone), pass)
+            .then(cred => {
+                const defAvatar = "https://cdn-icons-png.flaticon.com/512/4140/4140048.png";
+                return db.ref('users/' + cred.user.uid).set({
+                    username: name, phone: phone, depositBal: 0, winningBal: 0, balance: 0, 
+                    profilePic: defAvatar, joinedMatches: {}, createdAt: Date.now()
+                });
+            })
+            .catch(e => {
+                let msg = e.message;
+                if(e.code === 'auth/email-already-in-use') msg = "Phone already used";
+                showToast(msg);
+                btn.innerHTML = 'CREATE ACCOUNT';
+                btn.disabled = false;
+            });
+        }
+
+        function handleLogin() {
+            const phone = document.getElementById('loginPhone').value;
+            const pass = document.getElementById('loginPass').value;
+            const btn = document.getElementById('btnLogin');
+
+            if(!phone || !pass) return showToast("Enter details");
+
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> CHECKING...';
+            btn.disabled = true;
+
+            auth.signInWithEmailAndPassword(makeEmail(phone), pass)
+            .catch(e => {
+                showToast("Invalid Login");
+                btn.innerHTML = 'LOGIN NOW';
+                btn.disabled = false;
+            });
+        }
+
+        function userLogout() { auth.signOut(); location.reload(); }
+
+        // --- UPDATED: DATA LOADER WITH SECURITY CHECKS ---
+        function loadUserData(uid) {
+            db.ref('users/'+uid).on('value', snap => {
+                const d = snap.val();
+                
+                // 1. AUTO-LOGOUT IF USER DELETED BY ADMIN
+                if(!d) {
+                    alert("⚠️ Session Expired: Account does not exist.");
+                    auth.signOut();
+                    location.reload();
+                    return;
+                }
+
+                // 2. AUTO-LOGOUT IF USER BANNED
+                if(d.banned === true) {
+                    alert("🚫 Account Suspended by Admin.");
+                    auth.signOut();
+                    location.reload();
+                    return;
+                }
+
+                if(d) {
+                    depositBal = parseInt(d.depositBal) || 0; 
+                    winningBal = parseInt(d.winningBal) || 0;
+                    let total = depositBal + winningBal; 
+                    myJoinedMatches = d.joinedMatches || {};
+                    
+                    currentUserPhone = d.phone; 
+
+                    document.getElementById('headerBalance').innerText = total;
+                    document.getElementById('mainBalance').innerText = total;
+                    document.getElementById('depBal').innerText = depositBal;
+                    document.getElementById('winBal').innerText = winningBal;
+                    document.getElementById('pName').innerText = d.username;
+                    document.getElementById('pPhone').innerText = d.phone;
+                    if(d.profilePic) document.getElementById('displayAvatar').style.backgroundImage = `url('${d.profilePic}')`;
+                    
+                    listenMatches(); 
+                }
+            });
+        }
+
+        function loadSupport() {
+            db.ref('settings/contact').on('value', snap => {
+                const d = snap.val() || {};
+                if(d.whatsapp) document.getElementById('btn-wa').href = `https://wa.me/${d.whatsapp}`;
+                if(d.telegram) document.getElementById('btn-tg').href = d.telegram;
+                if(d.email) document.getElementById('btn-email').href = `mailto:${d.email}`;
+            });
+        }
+
+        function setAvatar(url) {
+            document.getElementById('displayAvatar').style.backgroundImage = `url('${url}')`;
+            db.ref('users/'+currentUser.uid).update({ profilePic: url });
+            closeModal('profileModal'); showToast("Avatar Updated!");
+        }
+
+        // --- LISTEN MATCHES ---
+        function listenMatches() {
+            db.ref('matches').on('value', snap => {
+                const d = snap.val();
+                document.getElementById('match-container').innerHTML = d ? Object.entries(d).reverse().map(([k, m]) => {
+                    const isJoined = myJoinedMatches[k];
+                    const rID = m.roomID || m.roomId || "";
+                    const rPass = m.roomPass || m.password || "";
+
+                    let roomInfo = '';
+                    if (isJoined) {
+                        if (rID && rID !== "") {
+                            roomInfo = `<div class="room-info" onclick="copyRoom('${rID}', '${rPass}')">
+                                <div style="font-size:16px; color:#fff; margin-bottom:5px;">
+                                    ID: <span style="color:var(--primary); font-weight:bold;">${rID}</span>
+                                </div>
+                                <div style="font-size:16px; color:#fff;">
+                                    PASS: <span style="color:var(--primary); font-weight:bold;">${rPass}</span>
+                                </div>
+                                <div style="font-size:10px; color:#888; margin-top:5px; border-top:1px solid rgba(0,230,118,0.3); padding-top:2px;">
+                                    <i class="fas fa-copy"></i> Tap box to Copy
+                                </div>
+                            </div>`;
+                        } else {
+                            roomInfo = `<div class="room-info" style="border:1px dashed #555; background:rgba(255,255,255,0.05); color:#aaa; cursor:default;">
+                                <i class="fas fa-clock"></i> Room ID/Pass will appear here before match.
+                            </div>`;
+                        }
+                    } else {
+                        roomInfo = `<div style="text-align:center; font-size:11px; color:#666; margin-bottom:10px;">
+                            Join to view Room Details
+                        </div>`;
+                    }
+                    
+                    return `<div class="card">
+                        <div class="card-banner" style="background-image: url('${m.img}')">
+                            <div class="time-badge"><i class="far fa-clock"></i> ${m.matchTime || 'Soon'}</div>
+                            <div class="card-tag">${m.type}</div>
+                        </div>
+                        <div style="font-weight:700; margin-bottom:10px; font-size:18px;">${m.title}</div>
+                        <div class="stats-grid">
+                            <div class="stat-item"><div class="stat-lbl">PRIZE</div><div class="stat-val" style="color:var(--success)">${m.prize}</div></div>
+                            <div class="stat-item"><div class="stat-lbl">PER KILL</div><div class="stat-val" style="color:#ff4081">${m.perKill || 0}</div></div>
+                            <div class="stat-item"><div class="stat-lbl">ENTRY</div><div class="stat-val" style="color:var(--primary)">${m.fee}</div></div>
+                            <div class="stat-item"><div class="stat-lbl">TYPE</div><div class="stat-val">${m.type}</div></div>
+                        </div>
+                        ${roomInfo}
+                        <button class="join-btn" onclick="openJoinModal('${k}', ${m.fee}, '${m.title}')" ${isJoined ? 'disabled' : ''}>
+                            ${isJoined ? 'ALREADY JOINED' : 'JOIN MATCH NOW'}
+                        </button>
+                    </div>`;
+                }).join('') : "<p style='text-align:center;color:#555; padding-top:50px;'>No Active Matches</p>";
+            });
+        }
+
+        function copyRoom(id, pass) {
+            const text = `Room ID: ${id}\nPass: ${pass}`;
+            navigator.clipboard.writeText(text).then(() => showToast("Room Info Copied!"));
+        }
+
+        function openJoinModal(mid, fee, title) {
+            if(myJoinedMatches[mid]) return;
+            if((depositBal + winningBal) < fee) { 
+                showToast("Insufficient Balance"); 
+                closeModal('joinMatchModal');
+                openModal('depAmountModal'); 
+                return; 
+            }
+            tempMatchId = mid; tempMatchFee = fee; tempMatchTitle = title;
+            document.getElementById('joinMatchName').innerText = title + ` (Entry: ₹${fee})`;
+            document.getElementById('gameName').value = ""; document.getElementById('gameUid').value = "";
+            openModal('joinMatchModal');
+        }
+
+        function confirmJoinMatch() {
+            const gName = document.getElementById('gameName').value;
+            const gUid = document.getElementById('gameUid').value;
+            if(!gName || !gUid) return showToast("Enter In-Game Name & UID");
+            
+            let fee = parseInt(tempMatchFee); 
+            let mid = tempMatchId;
+
+            let deductFromDep = 0;
+            let deductFromWin = 0;
+
+            if (depositBal >= fee) {
+                deductFromDep = fee;
+            } else {
+                deductFromDep = depositBal;
+                deductFromWin = fee - depositBal;
+            }
+
+            let newDep = depositBal - deductFromDep;
+            let newWin = winningBal - deductFromWin;
+            
+            if(newWin < 0) return showToast("Error: Insufficient Funds");
+
+            // Update Balances
+            db.ref('users/'+currentUser.uid).update({ 
+                depositBal: newDep, 
+                winningBal: newWin, 
+                balance: newDep + newWin 
+            });
+            
+            // Add to User's joined matches
+            db.ref('users/'+currentUser.uid+'/joinedMatches/'+mid).set({ joinedAt: Date.now(), gameName: gName, gameUid: gUid });
+            
+            // Add to User's transaction history
+            db.ref('users/'+currentUser.uid+'/history').push({ type: 'Match Join', amount: -fee, date: Date.now(), matchTitle: tempMatchTitle });
+
+            // --- SEND DATA TO ADMIN (Match Participants) ---
+            db.ref('match_participants/' + mid + '/' + currentUser.uid).set({
+                gameName: gName,
+                gameUid: gUid,
+                phone: currentUserPhone, 
+                userId: currentUser.uid,
+                matchTitle: tempMatchTitle,
+                timestamp: Date.now()
+            });
+
+            closeModal('joinMatchModal'); showToast("Joined Successfully!");
+        }
+
+        // --- TX HISTORY ---
+        function loadTxHistory(uid) {
+            const container = document.getElementById('tx-history');
+            
+            db.ref('users/' + uid + '/history').limitToLast(30).on('value', snap => {
+                const data = snap.val();
+                if (!data) {
+                    container.innerHTML = '<div style="text-align:center;color:#444;margin-top:20px;">No Transactions Yet</div>';
+                    return;
+                }
+
+                const historyList = Object.values(data).sort((a, b) => b.date - a.date);
+
+                container.innerHTML = historyList.map(t => {
+                    let isNegative = t.amount < 0; 
+                    let amtColor = isNegative ? '#aaa' : '#fff';
+                    let amtSign = t.amount > 0 ? '+' : ''; 
+                    let typeText = t.type || 'Unknown';
+                    let typeLower = typeText.toLowerCase();
+
+                    let icon = 'fa-exchange-alt';
+                    let iconColor = '#666';
+                    
+                    if(typeLower.includes('deposit')) { icon = 'fa-arrow-down'; iconColor = '#00e676'; }
+                    if(typeLower.includes('withdraw')) { icon = 'fa-arrow-up'; iconColor = '#ff1744'; }
+                    if(typeLower.includes('join')) { icon = 'fa-gamepad'; iconColor = 'var(--primary)'; }
+                    if(typeLower.includes('win') || typeLower.includes('prize')) { icon = 'fa-trophy'; iconColor = '#ffd700'; } // Gold Color
+                    
+                    let statusBadge = '';
+                    if(t.status) {
+                        let sColor = t.status === 'Success' ? '#00e676' : (t.status === 'Pending' ? 'orange' : 'red');
+                        if(t.status === 'Pending') iconColor = 'orange';
+                        statusBadge = `<span class="tx-badge" style="color:${sColor}; border-color:${sColor}">${t.status}</span>`;
+                    }
+
+                    return `
+                    <div class="tx-item">
+                        <div class="tx-left">
+                            <div class="tx-icon" style="color:${iconColor}; border-color:${iconColor}30;">
+                                <i class="fas ${icon}"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:600; font-size:14px; color:#fff;">${typeText}</div>
+                                <div style="font-size:10px; color:#666;">
+                                    ${new Date(t.date).toLocaleDateString()}
+                                </div>
+                                ${statusBadge}
+                            </div>
+                        </div>
+                        <div style="font-size:16px; font-weight:bold; color:${amtColor}; font-family:'Teko'; letter-spacing:1px;">
+                            ${amtSign}₹${Math.abs(t.amount)}
+                        </div>
+                    </div>`;
+                }).join('');
+            });
+        }
+
+        // --- NEW: DELETE HISTORY (IMPROVED) ---
+        function clearHistory() {
+            if(confirm("Are you sure you want to delete all transaction history?")) {
+                // Optimistic UI update
+                document.getElementById('tx-history').innerHTML = '<div style="text-align:center;color:#444;margin-top:20px;">Cleaning...</div>';
+                
+                db.ref('users/' + currentUser.uid + '/history').remove()
+                .then(() => {
+                    showToast("History Deleted");
+                })
+                .catch(e => showToast("Error deleting history"));
+            }
+        }
+
+        // --- DEPOSIT SYSTEM (DYNAMIC UPI & QR) ---
+        function proceedToPayment() {
+            const amt = document.getElementById('depAmtInput').value;
+            if(!amt || amt < 10) return showToast("Min Deposit ₹10");
+
+            if(!adminUpiId || adminUpiId === "") {
+                return showToast("Payment System Updating... Try Later");
+            }
+            
+            currentDepositAmount = parseInt(amt);
+            
+            db.ref('deposits').push({
+                uid: currentUser.uid,
+                amount: currentDepositAmount,
+                utr: "Pending Payment",
+                status: 'Pending',
+                date: Date.now(),
+                userPhone: currentUser.email.replace("@minjoon.app", "") 
+            });
+
+            db.ref('users/'+currentUser.uid+'/history').push({
+                type: 'Deposit Request',
+                amount: currentDepositAmount,
+                status: 'Pending',
+                utr: "Pending Payment",
+                date: Date.now()
+            });
+
+            const payeeName = "Minjoon5";
+            document.getElementById('adminUpiDisplay').innerText = adminUpiId;
+
+            const upiString = `upi://pay?pa=${adminUpiId}&pn=${encodeURIComponent(payeeName)}&am=${currentDepositAmount}&cu=INR`;
+            const qrUrl = `https://quickchart.io/chart?cht=qr&chs=200x200&chl=${encodeURIComponent(upiString)}&t=${Date.now()}`;
+            
+            document.getElementById('dynamicQR').src = qrUrl;
+            document.getElementById('payDisplayAmt').innerText = "₹" + currentDepositAmount;
+            
+            closeModal('depAmountModal');
+            openModal('depQRModal');
+            startQrTimer();
+        }
+
+        function submitDeposit() {
+            closeModal('depQRModal');
+            document.getElementById('depAmtInput').value = "";
+            showToast("Payment Marked! Wait for Approval.");
+        }
+
+        function startQrTimer() {
+            let duration = 5 * 60; 
+            const display = document.getElementById('qrTimer');
+            if(timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(function () {
+                let minutes = parseInt(duration / 60, 10);
+                let seconds = parseInt(duration % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.textContent = minutes + ":" + seconds;
+
+                if (--duration < 0) {
+                    clearInterval(timerInterval);
+                    closeModal('depQRModal');
+                    showToast("Payment Time Expired");
+                }
+            }, 1000);
+        }
+
+        // --- WITHDRAW ---
+        function requestWithdraw() {
+            const amt = parseInt(document.getElementById('witAmt').value);
+            const upi = document.getElementById('witUpi').value;
+            
+            if(!amt || amt < 10) return showToast("Min Withdraw ₹10");
+            if(amt > winningBal) return showToast("Insufficient Winning Balance");
+            if(!upi) return showToast("Enter Valid UPI");
+            
+            let newWin = winningBal - amt;
+            
+            db.ref('users/'+currentUser.uid).update({ 
+                winningBal: newWin, 
+                balance: depositBal + newWin 
+            });
+
+            db.ref('withdrawals').push({ 
+                uid: currentUser.uid, 
+                amount: amt, 
+                upi: upi, 
+                status:'Pending', 
+                date: Date.now() 
+            });
+
+            db.ref('users/'+currentUser.uid+'/history').push({
+                type: 'Withdraw Request',
+                amount: -amt, 
+                status: 'Pending',
+                upi: upi,
+                date: Date.now()
+            });
+
+            closeModal('witModal'); 
+            showToast("Withdrawal Requested");
+        }
+
+        let regMode = false;
+        function toggleAuth() { regMode = !regMode; document.getElementById('slider').style.transform = regMode ? "translateX(-50%)" : "translateX(0)"; }
+        function switchTab(id, el) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById('nav-'+id).classList.add('active'); }
+        
+        function openModal(id) { document.getElementById(id).style.display='flex'; }
+        
+        function closeModal(id) { 
+            document.getElementById(id).style.display='none'; 
+            if(id === 'depQRModal') {
+                if(timerInterval) clearInterval(timerInterval);
+                document.getElementById('qrTimer').textContent = "05:00";
+            }
+        }
+        
+        function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); }
+    </script>
+</body>
+</html>
